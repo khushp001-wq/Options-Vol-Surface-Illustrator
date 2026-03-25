@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOLSURFACEKP — Options Lab</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #0a0a0f;
+      --card:    #10101a;
+      --border:  #1e1e2e;
+      --border2: #2a2a3e;
+      --text:    #e8e8f0;
+      --sub:     #888899;
+      --green:   #00c805;
+      --red:     #ff4b4b;
+      --blue:    #3b82f6;
+      --purple:  #a855f7;
+      --amber:   #f59e0b;
+      --cyan:    #22d3ee;
+    }
+    html { font-size: 14px; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif;
+           line-height: 1.5; min-height: 100vh; }
+    h2 { font-size: 1rem; font-weight: 600; letter-spacing: 0.02em; }
+    h3 { font-size: 0.85rem; font-weight: 600; text-transform: uppercase;
+         letter-spacing: 0.08em; color: var(--sub); }
+
+    /* ── Layout ─────────────────────────────────────────────────── */
+    .page-wrap { max-width: 1440px; margin: 0 auto; padding: 0 16px 60px; }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .logo { display: flex; align-items: baseline; gap: 8px; }
+    .logo-kp { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+    .logo-sub { font-size: 0.75rem; color: var(--sub); letter-spacing: 0.06em; }
+    .search-bar { display: flex; gap: 8px; }
+    .search-bar input {
+      background: var(--card); border: 1px solid var(--border2); color: var(--text);
+      border-radius: 8px; padding: 8px 14px; font-size: 0.9rem; font-family: inherit;
+      width: 160px; outline: none; text-transform: uppercase;
+    }
+    .search-bar input:focus { border-color: var(--blue); }
+    .btn {
+      background: var(--blue); color: #fff; border: none; border-radius: 8px;
+      padding: 8px 18px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      font-family: inherit; transition: opacity .15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+    .btn-green { background: var(--green); color: #000; }
+    .btn-amber { background: var(--amber); color: #000; }
+    .btn-outline {
+      background: transparent; border: 1px solid var(--border2); color: var(--sub);
+    }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); opacity: 1; }
+
+    /* ── Cards ──────────────────────────────────────────────────── */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+    }
+    .card-body { padding: 16px; }
+
+    /* ── Status / Loader ─────────────────────────────────────────── */
+    #status-bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      margin-bottom: 16px; font-size: 0.82rem; color: var(--sub);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sub); flex-shrink: 0; }
+    .dot-green { background: var(--green); }
+    .dot-red   { background: var(--red); }
+    .dot-pulse { animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+    #ticker-badge { font-weight: 700; color: #fff; }
+
+    /* ── Info / Education Section ────────────────────────────────── */
+    #info-section { margin-bottom: 24px; }
+    .info-toggle {
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+      padding: 10px 0; user-select: none; color: var(--sub); font-size: 0.82rem;
+    }
+    .info-toggle:hover { color: var(--text); }
+    .chevron { transition: transform .2s; font-size: 0.7rem; }
+    .chevron.open { transform: rotate(90deg); }
+    .info-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px; margin-top: 10px;
+    }
+    .info-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
+    }
+    .info-card-icon { font-size: 1.5rem; margin-bottom: 8px; }
+    .info-card h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: #fff; }
+    .info-card p { font-size: 0.78rem; color: var(--sub); line-height: 1.6; }
+    .info-card .highlight { color: var(--cyan); font-weight: 500; }
+    .hidden { display: none !important; }
+
+    /* ── Tags ───────────────────────────────────────────────────── */
+    .tag {
+      display: inline-block; font-size: 0.7rem; font-weight: 600;
+      padding: 2px 8px; border-radius: 100px; border: 1px solid currentColor;
+    }
+    .tag-green  { color: var(--green); }
+    .tag-amber  { color: var(--amber); }
+    .tag-blue   { color: var(--blue); }
+    .tag-purple { color: var(--purple); }
+    .tag-muted  { color: var(--sub); }
+
+    /* ── Section Titles ──────────────────────────────────────────── */
+    .section-title {
+      font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--sub); margin-bottom: 12px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Analytics Grid (existing) ───────────────────────────────── */
+    #analytics-section { margin-bottom: 28px; }
+    .analytics-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .analytics-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .plot-wrap { width: 100%; height: 340px; }
+    .plot-wrap-lg { width: 100%; height: 420px; }
+    .controls { display: flex; gap: 6px; flex-wrap: wrap; }
+    .toggle-btn {
+      font-size: 0.72rem; font-weight: 600; padding: 3px 10px;
+      border-radius: 6px; border: 1px solid var(--border2);
+      background: transparent; color: var(--sub); cursor: pointer;
+      font-family: inherit; transition: all .15s;
+    }
+    .toggle-btn.active, .toggle-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+    select.ctrl-select {
+      background: var(--card); border: 1px solid var(--border2); color: var(--sub);
+      border-radius: 6px; padding: 3px 8px; font-size: 0.72rem; font-family: inherit;
+      outline: none; cursor: pointer;
+    }
+
+    /* ── Stats Bar ───────────────────────────────────────────────── */
+    .stats-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 0;
+    }
+    .stat-pill {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 14px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat-label  { font-size: 0.68rem; color: var(--sub); text-transform: uppercase; letter-spacing: .05em; }
+    .stat-value  { font-size: 0.9rem; font-weight: 700; color: #fff; }
+    .stat-value.green  { color: var(--green); }
+    .stat-value.red    { color: var(--red); }
+    .stat-value.amber  { color: var(--amber); }
+    .stat-value.purple { color: var(--purple); }
+
+    /* ── Strategy Builder ────────────────────────────────────────── */
+    #strategy-section { margin-bottom: 28px; }
+    .strategy-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+    }
+    .preset-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .preset-btn {
+      font-size: 0.72rem; font-weight: 500; padding: 4px 12px;
+      border-radius: 6px; border: 1px solid var(--border2);
+      background: transparent; color: var(--sub); cursor: pointer; font-family: inherit;
+    }
+    .preset-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+    .legs-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .legs-table th {
+      font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--sub); padding: 6px 8px;
+      border-bottom: 1px solid var(--border); text-align: left;
+    }
+    .legs-table td { padding: 5px 6px; vertical-align: middle; }
+    .legs-table tr.leg-row:not(.disabled-row) td { background: transparent; }
+    .legs-table tr.disabled-row td { opacity: 0.35; }
+
+    .leg-input {
+      background: var(--bg); border: 1px solid var(--border2); color: var(--text);
+      border-radius: 6px; padding: 5px 8px; font-size: 0.82rem; font-family: inherit;
+      outline: none; width: 100%;
+    }
+    .leg-input:focus { border-color: var(--blue); }
+    .leg-select {
+      background: var(--bg); border: 1px solid var(--border2); color: var(--text);
+      border-radius: 6px; padding: 5px 6px; font-size: 0.82rem; font-family: inherit;
+      outline: none; width: 100%; cursor: pointer;
+    }
+    .leg-toggle {
+      display: flex; border-radius: 6px; overflow: hidden;
+      border: 1px solid var(--border2);
+    }
+    .leg-toggle button {
+      flex: 1; padding: 4px 8px; font-size: 0.75rem; font-weight: 600;
+      border: none; background: transparent; color: var(--sub); cursor: pointer;
+      font-family: inherit; transition: all .12s;
+    }
+    .leg-toggle button.active-call { background: rgba(0,200,5,.15); color: var(--green); }
+    .leg-toggle button.active-put  { background: rgba(255,75,75,.15); color: var(--red); }
+    .leg-toggle button.active-stk  { background: rgba(59,130,246,.15); color: var(--blue); }
+    .leg-toggle button.active-long { background: rgba(0,200,5,.15); color: var(--green); }
+    .leg-toggle button.active-short{ background: rgba(255,75,75,.15); color: var(--red); }
+    .leg-enable { cursor: pointer; accent-color: var(--blue); width: 15px; height: 15px; }
+    .leg-remove { background: none; border: none; color: var(--red); cursor: pointer;
+                  font-size: 1rem; padding: 0 4px; opacity: .6; }
+    .leg-remove:hover { opacity: 1; }
+
+    /* ── Payoff Section ──────────────────────────────────────────── */
+    #payoff-section { margin-bottom: 28px; }
+    .payoff-grid { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
+    .strategy-name-badge {
+      display: inline-block; font-size: 0.78rem; font-weight: 600;
+      padding: 3px 12px; border-radius: 100px;
+      background: rgba(168,85,247,.15); color: var(--purple);
+      border: 1px solid rgba(168,85,247,.3); margin-bottom: 10px;
+    }
+    .summary-stats { display: flex; flex-direction: column; gap: 6px; }
+    .summary-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-label { color: var(--sub); }
+    .summary-val { font-weight: 600; color: #fff; }
+    .summary-val.profit { color: var(--green); }
+    .summary-val.loss   { color: var(--red); }
+    .summary-val.debit  { color: var(--amber); }
+    .summary-val.credit { color: var(--cyan); }
+
+    /* ── P&L Table ───────────────────────────────────────────────── */
+    .pnl-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .pnl-table th {
+      font-size: 0.66rem; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--sub); padding: 5px 10px; text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    .pnl-table th:first-child { text-align: left; }
+    .pnl-table td {
+      padding: 5px 10px; text-align: right;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    .pnl-table td:first-child { text-align: left; color: var(--sub); }
+    .pnl-table tr.current-row td { background: rgba(59,130,246,.08); }
+    .pnl-table tr.current-row td:first-child { color: var(--blue); font-weight: 600; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .neu { color: var(--sub); }
+
+    /* ── Responsive ──────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .analytics-top  { grid-template-columns: 1fr; }
+      .analytics-bottom { grid-template-columns: 1fr; }
+      .payoff-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .search-bar input { width: 120px; }
+      .preset-bar { display: none; }
+    }
+
+    /* ── Empty state ─────────────────────────────────────────────── */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; min-height: 200px; gap: 8px; color: var(--sub); font-size: 0.82rem;
+    }
+    .empty-icon { font-size: 2rem; opacity: .3; }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- ── Header ──────────────────────────────────────────────────── -->
+  <header>
+    <div class="logo">
+      <span class="logo-kp">VOLSURFACEKP</span>
+      <span class="logo-sub">OPTIONS LAB</span>
+    </div>
+    <div class="search-bar">
+      <input id="ticker-input" type="text" placeholder="TICKER" maxlength="10" />
+      <button class="btn" id="load-btn">Load</button>
+      <button class="btn btn-outline btn-sm" id="refresh-btn" style="display:none">↺ Refresh</button>
+    </div>
+  </header>
+
+  <!-- ── Status Bar ───────────────────────────────────────────────── -->
+  <div id="status-bar">
+    <div class="dot" id="dot"></div>
+    <span id="status-text">Enter a ticker above to load live options data</span>
+    <span id="ticker-badge" style="display:none"></span>
+  </div>
+
+  <!-- ── Info / Education ─────────────────────────────────────────── -->
+  <div id="info-section">
+    <div class="info-toggle" id="info-toggle">
+      <span class="chevron" id="info-chevron">▶</span>
+      <span>What am I looking at? — Understanding the charts</span>
+    </div>
+    <div id="info-cards" class="hidden">
+      <div class="info-cards">
+        <div class="info-card">
+          <div class="info-card-icon">🏔️</div>
+          <h4>Implied Volatility Surface</h4>
+          <p>The 3D surface maps <span class="highlight">implied volatility (IV)</span> — the market's expectation of future price movement — across two dimensions: <span class="highlight">strike price</span> (or moneyness) on the X-axis and <span class="highlight">days to expiry (DTE)</span> on the Y-axis. Higher peaks mean the market is pricing in more uncertainty at that strike/expiry combination. A perfectly flat surface would imply constant vol — real markets never show this due to skew and term structure.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">😊</div>
+          <h4>Volatility Smile &amp; Skew</h4>
+          <p>The <span class="highlight">vol smile</span> is a cross-section of the surface at one expiry — plotting IV versus strike. Equity markets typically show a <span class="highlight">skew</span> (not a true smile): put options trade at higher IV than calls because investors pay a premium for downside protection. A steep skew signals fear. The smile steepens during market stress and flattens in calm regimes.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">↔️</div>
+          <h4>Expected Move</h4>
+          <p>The <span class="highlight">expected move</span> (EM) is the market-implied one standard deviation range for the underlying by expiry. It is derived from the ATM straddle price: <span class="highlight">EM ≈ ATM_IV × √T × √(2/π) × Spot</span>. There is a ~68% probability the stock stays within ±1 EM of today's price by that expiry. Useful for sizing positions and choosing strikes relative to market expectations.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">🎯</div>
+          <h4>Gamma Exposure (GEX)</h4>
+          <p>GEX measures the aggregate <span class="highlight">gamma held by options market-makers</span>. When total GEX is positive, dealers are long gamma and naturally buy dips / sell rips, <span class="highlight">dampening volatility</span>. When negative, dealers are short gamma and must chase moves, <span class="highlight">amplifying volatility</span>. The <span class="highlight">gamma flip level</span> — where net GEX crosses zero — is a key technical reference for vol regime changes.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">📊</div>
+          <h4>Risk-Neutral PDF</h4>
+          <p>Using the <span class="highlight">Breeden-Litzenberger formula</span>, we extract the market-implied probability distribution for the stock price at expiry. The <span class="highlight">peak (mode)</span> is where the market puts the highest probability. A left-skewed distribution reflects fear of downside; a fat right tail shows call-buying demand. The shaded regions show probability mass above/below the current spot price.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">🏗️</div>
+          <h4>Strategy Builder</h4>
+          <p>Build up to <span class="highlight">4-leg option strategies</span> — or combine with stock positions. The payoff diagram shows your <span class="highlight">profit &amp; loss at expiration</span> across a range of underlying prices. Load a ticker to auto-populate strikes and premiums, or enter manually for hypothetical analysis. Common strategies are available as one-click presets.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Analytics Section ─────────────────────────────────────────── -->
+  <div id="analytics-section">
+    <div class="section-title">Live Analytics
+      <span id="surface-tag" class="tag tag-muted" style="margin-left:8px;font-size:.65rem;display:none"></span>
+    </div>
+    <div class="analytics-top">
+      <!-- 3D Surface -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Vol Surface <span id="axis-tag" class="tag tag-blue" style="margin-left:6px;font-size:.65rem;">Strike</span></h2>
+          <div class="controls">
+            <button class="toggle-btn active" data-axis="strike">Strike</button>
+            <button class="toggle-btn" data-axis="moneyness">Moneyness</button>
+            <button class="toggle-btn active" data-display="both" style="margin-left:4px">All</button>
+            <button class="toggle-btn" data-display="calls">Calls</button>
+            <button class="toggle-btn" data-display="puts">Puts</button>
+          </div>
+        </div>
+        <div class="plot-wrap-lg" id="surface-plot">
+          <div class="empty-state"><div class="empty-icon">🏔️</div><span>Load a ticker to see the surface</span></div>
+        </div>
+      </div>
+      <!-- Vol Smile -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Vol Smile <span id="smile-tag" class="tag tag-muted hidden" style="margin-left:6px;font-size:.65rem;"></span></h2>
+          <select class="ctrl-select" id="smile-select"></select>
+        </div>
+        <div class="plot-wrap-lg" id="smile-plot">
+          <div class="empty-state"><div class="empty-icon">😊</div><span>Load a ticker</span></div>
+        </div>
+      </div>
+      <!-- Term Structure -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Term Structure <span id="term-tag" class="tag tag-muted hidden" style="margin-left:6px;font-size:.65rem;"></span></h2>
+        </div>
+        <div class="plot-wrap-lg" id="term-plot">
+          <div class="empty-state"><div class="empty-icon">📈</div><span>Load a ticker</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="analytics-bottom">
+      <!-- GEX -->
+      <div class="card">
+        <div class="card-header">
+          <h2>GEX by Strike</h2>
+          <span id="gex-flip-badge" class="tag tag-purple" style="display:none"></span>
+        </div>
+        <div class="plot-wrap" id="gex-plot">
+          <div class="empty-state"><div class="empty-icon">⚡</div><span>Load a ticker</span></div>
+        </div>
+      </div>
+      <!-- Expected Move -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Expected Move by Expiry</h2>
+        </div>
+        <div class="plot-wrap" id="em-plot">
+          <div class="empty-state"><div class="empty-icon">↔️</div><span>Load a ticker</span></div>
+        </div>
+      </div>
+      <!-- RN PDF -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Risk-Neutral PDF</h2>
+          <select class="ctrl-select" id="pdf-select"></select>
+        </div>
+        <div class="plot-wrap" id="pdf-plot">
+          <div class="empty-state"><div class="empty-icon">📊</div><span>Load a ticker</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Strategy Builder ───────────────────────────────────────────── -->
+  <div id="strategy-section">
+    <div class="section-title">Strategy Builder</div>
+    <div class="card">
+      <div class="card-body">
+
+        <!-- Presets -->
+        <div class="strategy-header">
+          <div>
+            <h2 style="margin-bottom:4px">Build Your Strategy</h2>
+            <p style="font-size:.78rem;color:var(--sub)">Up to 4 legs · Options &amp; Stock · Enter premiums manually or load live data above</p>
+          </div>
+          <div class="preset-bar" id="preset-bar">
+            <button class="preset-btn" data-preset="long-call">Long Call</button>
+            <button class="preset-btn" data-preset="long-put">Long Put</button>
+            <button class="preset-btn" data-preset="covered-call">Covered Call</button>
+            <button class="preset-btn" data-preset="protective-put">Protective Put</button>
+            <button class="preset-btn" data-preset="bull-call">Bull Call Spread</button>
+            <button class="preset-btn" data-preset="bear-put">Bear Put Spread</button>
+            <button class="preset-btn" data-preset="straddle">Straddle</button>
+            <button class="preset-btn" data-preset="strangle">Strangle</button>
+            <button class="preset-btn" data-preset="iron-condor">Iron Condor</button>
+          </div>
+        </div>
+
+        <!-- Spot override -->
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+          <label style="font-size:.78rem;color:var(--sub);">Underlying Spot ($)</label>
+          <input type="number" id="spot-override" class="leg-input" style="width:110px"
+                 placeholder="auto" step="0.01" />
+          <span style="font-size:.72rem;color:var(--sub)" id="spot-hint">Load ticker to auto-fill, or enter manually</span>
+        </div>
+
+        <!-- Legs Table -->
+        <div style="overflow-x:auto">
+          <table class="legs-table" id="legs-table">
+            <thead>
+              <tr>
+                <th style="width:28px"></th>
+                <th style="width:90px">Type</th>
+                <th style="width:100px">Direction</th>
+                <th style="width:90px">Expiry</th>
+                <th style="width:90px">Strike ($)</th>
+                <th style="width:70px">Qty</th>
+                <th style="width:95px">Premium ($)</th>
+                <th style="width:60px">IV %</th>
+                <th style="width:28px"></th>
+              </tr>
+            </thead>
+            <tbody id="legs-body">
+              <!-- legs injected by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Action buttons -->
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-green" id="calc-btn">📊 Calculate Payoff</button>
+          <button class="btn btn-outline btn-sm" id="clear-btn">Clear All</button>
+          <span style="font-size:.75rem;color:var(--sub);margin-left:4px" id="strategy-label"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Payoff Output ───────────────────────────────────────────────── -->
+  <div id="payoff-section" class="hidden">
+    <div class="section-title">Payoff Analysis</div>
+    <div class="payoff-grid">
+      <!-- Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span id="strategy-name-badge" class="strategy-name-badge hidden"></span>
+            <h2 id="payoff-title" style="margin-top:4px">P&L at Expiration</h2>
+          </div>
+          <div style="font-size:.75rem;color:var(--sub)" id="payoff-spot-label"></div>
+        </div>
+        <div class="plot-wrap" style="height:380px" id="payoff-plot"></div>
+      </div>
+
+      <!-- Summary + Table -->
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <!-- Summary -->
+        <div class="card">
+          <div class="card-header"><h2>Position Summary</h2></div>
+          <div class="card-body">
+            <div class="summary-stats" id="summary-stats"></div>
+          </div>
+        </div>
+        <!-- P&L Table -->
+        <div class="card">
+          <div class="card-header"><h2>P&L Scenarios</h2></div>
+          <div class="card-body" style="padding:0;overflow-x:auto">
+            <table class="pnl-table" id="pnl-table">
+              <thead>
+                <tr>
+                  <th>Underlying</th>
+                  <th>Chg %</th>
+                  <th>P&L ($)</th>
+                  <th>Return %</th>
+                </tr>
+              </thead>
+              <tbody id="pnl-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end page-wrap -->
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   VOLSURFACEKP — Options Lab  |  Frontend Logic
+   ════════════════════════════════════════════════════════════════════ */
+
+// ── State ───────────────────────────────────────────────────────────
+const state = {
+  data: null, ticker: null,
+  axisMode: 'strike', displayMode: 'both',
+  smileExpiry: null, pdfExpiry: null,
+};
+
+// ── DOM Refs ────────────────────────────────────────────────────────
+const tickerInput  = document.getElementById('ticker-input');
+const loadBtn      = document.getElementById('load-btn');
+const refreshBtn   = document.getElementById('refresh-btn');
+const statusText   = document.getElementById('status-text');
+const tickerBadge  = document.getElementById('ticker-badge');
+const dot          = document.getElementById('dot');
+const smileSelect  = document.getElementById('smile-select');
+const pdfSelect    = document.getElementById('pdf-select');
+const spotOverride = document.getElementById('spot-override');
+const spotHint     = document.getElementById('spot-hint');
+const legsBody     = document.getElementById('legs-body');
+const calcBtn      = document.getElementById('calc-btn');
+const clearBtn     = document.getElementById('clear-btn');
+const stratLabel   = document.getElementById('strategy-label');
+const payoffSection = document.getElementById('payoff-section');
+
+// ── Chart colours ───────────────────────────────────────────────────
+const CARD_BG = '#10101a', TEXT_CLR = '#e8e8f0', SUB_CLR = '#888899';
+const VOL_COLORSCALE = [
+  [0, '#1e3a5f'], [0.2, '#1a56db'], [0.4, '#0ea5e9'],
+  [0.6, '#a3e635'], [0.8, '#f59e0b'], [1, '#ef4444'],
+];
+const layout2dBase = {
+  paper_bgcolor: CARD_BG, plot_bgcolor: CARD_BG,
+  font: { family: 'Inter,sans-serif', color: TEXT_CLR, size: 11 },
+  margin: { l: 52, r: 16, t: 10, b: 44 },
+  legend: { bgcolor: 'rgba(0,0,0,0)', bordercolor: 'transparent', font: { size: 10 } },
+};
+const axis2dBase = {
+  gridcolor: '#222', zeroline: false,
+  tickfont: { color: SUB_CLR, size: 10 }, showgrid: true,
+};
+
+// ── Status helpers ───────────────────────────────────────────────────
+function setLoading(msg) {
+  statusText.textContent = msg;
+  dot.className = 'dot dot-pulse';
+  tickerBadge.style.display = 'none';
+}
+function setReady(sym, spot) {
+  statusText.textContent = `Live — Spot $${spot.toFixed(2)} · Cached 60s`;
+  dot.className = 'dot dot-green';
+  tickerBadge.textContent = sym;
+  tickerBadge.style.display = 'inline';
+  refreshBtn.style.display = 'inline-block';
+}
+function setError(msg) {
+  statusText.textContent = 'Error: ' + msg;
+  dot.className = 'dot dot-red';
+}
+
+// ── Info toggle ──────────────────────────────────────────────────────
+document.getElementById('info-toggle').addEventListener('click', () => {
+  const cards = document.getElementById('info-cards');
+  const chev  = document.getElementById('info-chevron');
+  cards.classList.toggle('hidden');
+  chev.classList.toggle('open');
+});
+
+// ── Load surface ─────────────────────────────────────────────────────
+async function loadSurface(ticker) {
+  if (!ticker) return;
+  state.ticker = ticker;
+  setLoading(`Loading ${ticker} options…`);
+  try {
+    const resp = await fetch(`/api/surface/${encodeURIComponent(ticker)}`);
+    const json = await resp.json();
+    if (!resp.ok || json.error) { setError(json.error || 'Failed'); return; }
+    state.data = json;
+    setReady(json.symbol, json.spot);
+    // Populate spot in strategy builder
+    spotOverride.value = json.spot.toFixed(2);
+    spotHint.textContent = `${json.symbol} @ $${json.spot.toFixed(2)}`;
+    // Render analytics
+    renderSurface();
+    populateSmileSelect();
+    renderTermStructure();
+    renderGEX();
+    renderExpectedMove();
+    populatePDFSelect();
+    // Update leg expiry dropdowns
+    updateLegExpiries();
+  } catch (err) {
+    setError('Network error: ' + err.message);
+  }
+}
+
+loadBtn.addEventListener('click', () => {
+  const t = tickerInput.value.trim().toUpperCase();
+  if (t) loadSurface(t);
+});
+tickerInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const t = tickerInput.value.trim().toUpperCase(); if (t) loadSurface(t); }
+});
+refreshBtn.addEventListener('click', () => { if (state.ticker) loadSurface(state.ticker); });
+
+// ── 3D Surface ───────────────────────────────────────────────────────
+function renderSurface() {
+  const d = state.data; if (!d) return;
+  const grid = state.axisMode === 'strike' ? d.grid_strike : d.grid_moneyness;
+  if (!grid) { Plotly.purge('surface-plot'); return; }
+  const xLabel = state.axisMode === 'strike' ? 'Strike ($)' : 'Moneyness (K/S)';
+  const xFmt   = state.axisMode === 'strike' ? '$' : '';
+  const zFlat  = [].concat(...grid.z);
+  const zMin   = Math.min(...zFlat.filter(v => isFinite(v)));
+  const zMax   = Math.max(...zFlat.filter(v => isFinite(v)));
+
+  let pts = d.otm_data || [];
+  if (state.displayMode === 'calls') pts = pts.filter(r => r.type === 'call');
+  if (state.displayMode === 'puts')  pts = pts.filter(r => r.type === 'put');
+  const xPts = pts.map(r => state.axisMode === 'strike' ? r.strike : r.moneyness);
+
+  const surface = {
+    type: 'surface', x: grid.x, y: grid.y, z: grid.z,
+    colorscale: VOL_COLORSCALE, cmin: zMin, cmax: zMax, showscale: true, opacity: 0.94,
+    colorbar: { title: { text: 'IV (%)', side: 'right', font: { color: '#888', size: 11 } },
+                tickfont: { color: SUB_CLR, size: 10 }, thickness: 12, len: 0.6, x: 1.02 },
+    lighting: { ambient: 0.7, diffuse: 0.5, specular: 0.3 },
+    contours: { z: { show: true, usekeywordcolormap: true, highlightcolor: '#fff', project: { z: false }, width: 1 } },
+    hovertemplate: `<b>${xLabel}:</b> ${xFmt}%{x}<br><b>DTE:</b> %{y:.0f}d<br><b>IV:</b> %{z:.1f}%<extra></extra>`,
+  };
+  const scatter = {
+    type: 'scatter3d', x: xPts, y: pts.map(r => r.dte), z: pts.map(r => r.iv),
+    mode: 'markers',
+    marker: { size: 3, color: pts.map(r => r.iv), colorscale: VOL_COLORSCALE, cmin: zMin, cmax: zMax,
+               line: { color: 'rgba(255,255,255,.15)', width: 0.5 } },
+    hovertemplate: `<b>${xLabel}:</b> ${xFmt}%{x}<br><b>DTE:</b> %{y}d<br><b>IV:</b> %{z:.2f}%<extra></extra>`,
+  };
+  const layout = {
+    paper_bgcolor: CARD_BG, plot_bgcolor: CARD_BG,
+    font: { family: 'Inter,sans-serif', color: TEXT_CLR, size: 11 },
+    margin: { l: 0, r: 0, t: 0, b: 0 },
+    scene: {
+      bgcolor: CARD_BG,
+      camera: { eye: { x: 1.6, y: -1.6, z: 0.7 }, center: { x: 0, y: 0, z: -0.15 }, up: { x: 0, y: 0, z: 1 } },
+      xaxis: { title: { text: xLabel, font: { size: 11, color: '#888' } }, gridcolor: '#222',
+               showbackground: true, backgroundcolor: '#111', tickfont: { color: SUB_CLR, size: 10 }, tickprefix: xFmt },
+      yaxis: { title: { text: 'Days to Expiry', font: { size: 11, color: '#888' } }, gridcolor: '#222',
+               showbackground: true, backgroundcolor: '#111', tickfont: { color: SUB_CLR, size: 10 } },
+      zaxis: { title: { text: 'Implied Vol (%)', font: { size: 11, color: '#888' } }, gridcolor: '#222',
+               showbackground: true, backgroundcolor: '#111', tickfont: { color: SUB_CLR, size: 10 }, ticksuffix: '%' },
+      aspectmode: 'manual', aspectratio: { x: 1.5, y: 1.2, z: 0.7 },
+    },
+  };
+  Plotly.react('surface-plot', [surface, scatter], layout,
+    { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['toImage'] });
+  const n = pts.length;
+  const surfTag = document.getElementById('surface-tag');
+  surfTag.textContent = `${n} strikes · ${state.displayMode.toUpperCase()}`;
+  surfTag.style.display = 'inline';
+}
+
+// Axis/display toggles
+document.querySelectorAll('[data-axis]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-axis]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.axisMode = btn.dataset.axis;
+    document.getElementById('axis-tag').textContent = btn.dataset.axis === 'strike' ? 'Strike' : 'Moneyness';
+    if (state.data) { renderSurface(); renderSmile(state.smileExpiry || smileSelect.options[0]?.value); }
+  });
+});
+document.querySelectorAll('[data-display]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-display]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.displayMode = btn.dataset.display;
+    if (state.data) renderSurface();
+  });
+});
+
+// ── Vol Smile ─────────────────────────────────────────────────────────
+function renderSmile(expiry) {
+  const d = state.data; if (!d || !d.smiles || !expiry) return;
+  const rows = d.smiles[expiry]; if (!rows || !rows.length) return;
+  state.smileExpiry = expiry;
+  const spot = d.spot;
+  const xMode = state.axisMode === 'moneyness';
+  const xLabel = xMode ? 'Moneyness (K/S)' : 'Strike ($)';
+  const calls = rows.filter(r => r.type === 'call').sort((a,b) => a.strike-b.strike);
+  const puts  = rows.filter(r => r.type === 'put').sort((a,b) => a.strike-b.strike);
+  const xCall = calls.map(r => xMode ? r.moneyness : r.strike);
+  const xPut  = puts.map(r  => xMode ? r.moneyness : r.strike);
+  const traces = [
+    { x: xCall, y: calls.map(r=>r.iv), mode:'lines+markers', name:'Calls',
+      line:{color:'#00c805',width:2}, marker:{size:5}, hovertemplate:`<b>Call</b><br>${xLabel}: %{x}<br>IV: %{y:.2f}%<extra></extra>` },
+    { x: xPut,  y: puts.map(r=>r.iv),  mode:'lines+markers', name:'Puts',
+      line:{color:'#ff4b4b',width:2}, marker:{size:5}, hovertemplate:`<b>Put</b><br>${xLabel}: %{x}<br>IV: %{y:.2f}%<extra></extra>` },
+    { x:[xMode?1.0:spot,xMode?1.0:spot], y:[0,200], mode:'lines', name:'Spot',
+      line:{color:'#f59e0b',width:1.5,dash:'dot'}, hoverinfotemplate:'skip' },
+  ];
+  const layout = { ...layout2dBase,
+    xaxis: { ...axis2dBase, title: xLabel, tickprefix: xMode?'':'$' },
+    yaxis: { ...axis2dBase, title:'Implied Vol (%)', ticksuffix:'%', rangemode:'tozero' },
+    showlegend: true };
+  Plotly.react('smile-plot', traces, layout, { responsive:true, displaylogo:false });
+  const tag = document.getElementById('smile-tag');
+  const dte = state.data.term_structure?.find(t=>t.expiry===expiry)?.dte;
+  tag.textContent = `${expiry}${dte?' · '+dte+'d':''}`;
+  tag.classList.remove('hidden');
+}
+function populateSmileSelect() {
+  const d = state.data; if (!d) return;
+  smileSelect.innerHTML = d.expirations.filter(e=>d.smiles&&d.smiles[e])
+    .map(e=>`<option value="${e}">${e}</option>`).join('');
+  if (smileSelect.options.length) renderSmile(smileSelect.options[0].value);
+}
+smileSelect.addEventListener('change', () => renderSmile(smileSelect.value));
+
+// ── Term Structure ────────────────────────────────────────────────────
+function renderTermStructure() {
+  const d = state.data; if (!d || !d.term_structure?.length) return;
+  const ts = d.term_structure;
+  const y  = ts.map(r=>r.atm_iv);
+  const traces = [{
+    x: ts.map(r=>r.dte), y,
+    mode: 'lines+markers', type: 'scatter', name: 'ATM IV',
+    line: { color:'#3b82f6', width:2.5 },
+    marker: { size:8, color:y, colorscale:VOL_COLORSCALE, cmin:Math.min(...y), cmax:Math.max(...y),
+               line:{color:'#141414',width:1.5} },
+    fill: 'tozeroy', fillcolor: 'rgba(59,130,246,.07)',
+    hovertemplate: '<b>DTE:</b> %{x}d<br><b>ATM IV:</b> %{y:.2f}%<extra></extra>',
+  }];
+  const layout = { ...layout2dBase,
+    xaxis: { ...axis2dBase, title:'Days to Expiry', ticksuffix:'d' },
+    yaxis: { ...axis2dBase, title:'ATM IV (%)', ticksuffix:'%', rangemode:'tozero' },
+    showlegend: false };
+  Plotly.react('term-plot', traces, layout, { responsive:true, displaylogo:false });
+  if (ts.length >= 2) {
+    const slope = ts[ts.length-1].atm_iv - ts[0].atm_iv;
+    const label = slope > 0.5 ? 'Normal (Upward)' : slope < -0.5 ? 'Inverted' : 'Flat';
+    const tag = document.getElementById('term-tag');
+    tag.textContent = label;
+    tag.className = 'tag ' + (slope > 0.5 ? 'tag-green' : slope < -0.5 ? 'tag-amber' : 'tag-muted');
+    tag.classList.remove('hidden');
+  }
+}
+
+// ── GEX ───────────────────────────────────────────────────────────────
+function renderGEX() {
+  const d = state.data;
+  if (!d?.gex_data?.length) return;
+  const gex = d.gex_data; const spot = d.spot; const flip = d.gamma_flip;
+  const shapes = [], annotations = [];
+  shapes.push({ type:'line', x0:spot, x1:spot, y0:0, y1:1, xref:'x', yref:'paper',
+                 line:{color:'#f59e0b',width:1.5,dash:'dot'} });
+  annotations.push({ x:spot, y:1, xref:'x', yref:'paper', text:'Spot',
+                      showarrow:false, font:{color:'#f59e0b',size:10}, yanchor:'bottom' });
+  if (flip != null) {
+    shapes.push({ type:'line', x0:flip, x1:flip, y0:0, y1:1, xref:'x', yref:'paper',
+                   line:{color:'#a855f7',width:1.5,dash:'dash'} });
+    annotations.push({ x:flip, y:0.95, xref:'x', yref:'paper', text:'GEX Flip',
+                        showarrow:false, font:{color:'#a855f7',size:10}, yanchor:'bottom' });
+    document.getElementById('gex-flip-badge').textContent = 'Flip: $' + Number(flip).toFixed(0);
+    document.getElementById('gex-flip-badge').style.display = 'inline-block';
+  }
+  const traces = [
+    { x:gex.map(r=>r.strike), y:gex.map(r=>r.call_gex), type:'bar', name:'Call GEX',
+      marker:{color:'rgba(0,200,5,.6)',line:{color:'rgba(0,200,5,.2)',width:.5}},
+      hovertemplate:'<b>Strike:</b> $%{x}<br><b>Call GEX:</b> %{y:.2f}$M<extra></extra>' },
+    { x:gex.map(r=>r.strike), y:gex.map(r=>r.put_gex), type:'bar', name:'Put GEX',
+      marker:{color:'rgba(255,75,75,.6)',line:{color:'rgba(255,75,75,.2)',width:.5}},
+      hovertemplate:'<b>Strike:</b> $%{x}<br><b>Put GEX:</b> %{y:.2f}$M<extra></extra>' },
+    { x:gex.map(r=>r.strike), y:gex.map(r=>r.net_gex), type:'scatter', mode:'lines', name:'Net GEX',
+      line:{color:'#e0e0e0',width:2}, hovertemplate:'<b>Net GEX:</b> %{y:.2f}$M<extra></extra>' },
+  ];
+  const layout = { ...layout2dBase, barmode:'relative',
+    margin:{l:56,r:16,t:10,b:44},
+    xaxis:{...axis2dBase,title:'Strike ($)',tickprefix:'$'},
+    yaxis:{...axis2dBase,title:'GEX ($M / 1% move)',ticksuffix:'M'},
+    shapes, annotations, showlegend:true,
+    legend:{...layout2dBase.legend,x:.02,y:.98} };
+  Plotly.react('gex-plot', traces, layout, { responsive:true, displaylogo:false });
+}
+
+// ── Expected Move ─────────────────────────────────────────────────────
+function renderExpectedMove() {
+  const d = state.data;
+  if (!d?.expected_moves?.length) return;
+  const ems = d.expected_moves;
+  const maxDTE = Math.max(...ems.map(r => r.dte || 1));
+  const colors = ems.map(r => {
+    const t = (r.dte||1)/maxDTE;
+    const rv = Math.round(168+(59-168)*t), gv = Math.round(85+(130-85)*t), bv = Math.round(247+(246-247)*t);
+    return `rgba(${rv},${gv},${bv},.75)`;
+  });
+  const traces = [{
+    x: ems.map(r=>r.expiry), y: ems.map(r=>r.em_pct), type:'bar',
+    marker:{color:colors,line:{color:'rgba(168,85,247,.2)',width:.5}},
+    text: ems.map(v=>'±'+v.em_pct.toFixed(1)+'%'), textposition:'outside',
+    textfont:{color:'#999',size:10},
+    hovertemplate:'<b>%{x}</b><br>Expected Move: ±%{y:.2f}%<br>±$%{customdata:.2f}<extra></extra>',
+    customdata: ems.map(r=>r.em_dollar), name:'Expected Move (%)',
+  }];
+  const layout = { ...layout2dBase, margin:{l:52,r:16,t:24,b:50},
+    xaxis:{...axis2dBase,title:'Expiry',tickangle:-35},
+    yaxis:{...axis2dBase,title:'Expected Move (%)',ticksuffix:'%',rangemode:'tozero'},
+    showlegend:false };
+  Plotly.react('em-plot', traces, layout, { responsive:true, displaylogo:false });
+}
+
+// ── RN PDF ────────────────────────────────────────────────────────────
+function renderPDF(expiry) {
+  const d = state.data; if (!d?.rn_pdfs||!expiry) return;
+  const pdf = d.rn_pdfs[expiry]; if (!pdf?.strikes?.length) return;
+  state.pdfExpiry = expiry;
+  const spot = d.spot; const ks = pdf.strikes; const ps = pdf.pdf;
+  const belowK=[],belowP=[],aboveK=[],aboveP=[];
+  for (let i=0;i<ks.length;i++) {
+    if (ks[i]<=spot){belowK.push(ks[i]);belowP.push(ps[i]);}
+    else{aboveK.push(ks[i]);aboveP.push(ps[i]);}
+  }
+  if (belowK.length&&aboveK.length){
+    belowK.push(spot);belowP.push(belowP[belowP.length-1]);
+    aboveK.unshift(spot);aboveP.unshift(aboveP[0]);
+  }
+  const shapes=[],annots=[];
+  shapes.push({type:'line',x0:spot,x1:spot,y0:0,y1:1,xref:'x',yref:'paper',
+                line:{color:'#f59e0b',width:1.5,dash:'dot'}});
+  annots.push({x:spot,y:1,xref:'x',yref:'paper',text:'Spot',showarrow:false,
+                font:{color:'#f59e0b',size:10},yanchor:'bottom'});
+  if (pdf.peak!=null){
+    shapes.push({type:'line',x0:pdf.peak,x1:pdf.peak,y0:0,y1:1,xref:'x',yref:'paper',
+                  line:{color:'#3b82f6',width:1.5,dash:'dot'}});
+    annots.push({x:pdf.peak,y:.92,xref:'x',yref:'paper',text:'Mode',showarrow:false,
+                  font:{color:'#3b82f6',size:10},yanchor:'bottom'});
+  }
+  const pAbove=pdf.prob_above!=null?(pdf.prob_above*100).toFixed(1):null;
+  const pBelow=pdf.prob_below!=null?(pdf.prob_below*100).toFixed(1):null;
+  const maxPs = Math.max(...ps);
+  if(pBelow) annots.push({x:ks[Math.floor(ks.length*.12)],y:maxPs*.38,xref:'x',yref:'y',
+    text:pBelow+'% below',showarrow:false,font:{color:'#ff4b4b',size:11,family:'Inter'}});
+  if(pAbove) annots.push({x:ks[Math.floor(ks.length*.85)],y:maxPs*.38,xref:'x',yref:'y',
+    text:pAbove+'% above',showarrow:false,font:{color:'#00c805',size:11,family:'Inter'}});
+  const traces=[
+    {x:belowK,y:belowP,type:'scatter',mode:'lines',fill:'tozeroy',fillcolor:'rgba(255,75,75,.15)',
+     line:{color:'transparent',width:0},showlegend:false,hoverinfo:'skip'},
+    {x:aboveK,y:aboveP,type:'scatter',mode:'lines',fill:'tozeroy',fillcolor:'rgba(0,200,5,.15)',
+     line:{color:'transparent',width:0},showlegend:false,hoverinfo:'skip'},
+    {x:ks,y:ps,type:'scatter',mode:'lines',name:'RN PDF',line:{color:'#e0e0e0',width:2},
+     hovertemplate:'<b>Strike:</b> $%{x:.2f}<br><b>Density:</b> %{y:.5f}<extra></extra>'},
+  ];
+  const layout={...layout2dBase,margin:{l:52,r:16,t:10,b:44},
+    xaxis:{...axis2dBase,title:'Strike ($)',tickprefix:'$'},
+    yaxis:{...axis2dBase,title:'Probability Density'},
+    shapes,annotations:annots,showlegend:false};
+  Plotly.react('pdf-plot',traces,layout,{responsive:true,displaylogo:false});
+}
+function populatePDFSelect() {
+  const d = state.data; if (!d?.rn_pdfs) return;
+  const exps = Object.keys(d.rn_pdfs);
+  pdfSelect.innerHTML = exps.map(e=>`<option value="${e}">${e}</option>`).join('');
+  if (pdfSelect.options.length) renderPDF(pdfSelect.options[0].value);
+}
+pdfSelect.addEventListener('change', () => renderPDF(pdfSelect.value));
+
+// ════════════════════════════════════════════════════════════════════
+// STRATEGY BUILDER
+// ════════════════════════════════════════════════════════════════════
+
+// ── Leg data model ───────────────────────────────────────────────────
+let legs = [];
+const MAX_LEGS = 4;
+
+function createLeg() {
+  return { enabled:true, type:'call', direction:'long', expiry:'', strike:'', qty:1, premium:'', iv:'' };
+}
+
+function initLegs() {
+  legs = [createLeg(), createLeg(), createLeg(), createLeg()];
+  legs[1].enabled = false;
+  legs[2].enabled = false;
+  legs[3].enabled = false;
+  renderLegsTable();
+}
+
+// ── Render legs table ────────────────────────────────────────────────
+function renderLegsTable() {
+  legsBody.innerHTML = '';
+  legs.forEach((leg, i) => {
+    const row = document.createElement('tr');
+    row.className = 'leg-row' + (leg.enabled ? '' : ' disabled-row');
+    row.innerHTML = `
+      <td><input type="checkbox" class="leg-enable" ${leg.enabled?'checked':''} data-i="${i}" /></td>
+      <td>
+        <div class="leg-toggle">
+          <button class="${leg.type==='call'?'active-call':''}" data-i="${i}" data-t="call">Call</button>
+          <button class="${leg.type==='put'?'active-put':''}"  data-i="${i}" data-t="put">Put</button>
+          <button class="${leg.type==='stock'?'active-stk':''}" data-i="${i}" data-t="stock">Stock</button>
+        </div>
+      </td>
+      <td>
+        <div class="leg-toggle">
+          <button class="${leg.direction==='long'?'active-long':''}"  data-i="${i}" data-d="long">Long</button>
+          <button class="${leg.direction==='short'?'active-short':''}" data-i="${i}" data-d="short">Short</button>
+        </div>
+      </td>
+      <td>
+        ${leg.type!=='stock'
+          ? `<select class="leg-select" data-i="${i}" data-f="expiry">
+               <option value="">Manual</option>
+               ${(state.data?.expirations||[]).map(e=>`<option value="${e}"${e===leg.expiry?' selected':''}>${e}</option>`).join('')}
+             </select>`
+          : `<span style="color:var(--sub);font-size:.78rem">—</span>`}
+      </td>
+      <td>
+        ${leg.type!=='stock'
+          ? `<input class="leg-input" type="number" data-i="${i}" data-f="strike"
+               placeholder="auto" step="0.5" value="${leg.strike}" style="width:80px" />`
+          : `<span style="color:var(--sub);font-size:.78rem">Spot</span>`}
+      </td>
+      <td>
+        <input class="leg-input" type="number" data-i="${i}" data-f="qty"
+               placeholder="${leg.type==='stock'?'shares':'qty'}" step="1" min="1"
+               value="${leg.qty}" style="width:60px" />
+      </td>
+      <td>
+        ${leg.type!=='stock'
+          ? `<input class="leg-input" type="number" data-i="${i}" data-f="premium"
+               placeholder="price" step="0.01" value="${leg.premium}" style="width:80px" />`
+          : `<span style="color:var(--sub);font-size:.78rem">Spot price</span>`}
+      </td>
+      <td>
+        ${leg.type!=='stock'
+          ? `<span style="color:var(--sub);font-size:.78rem">${leg.iv?leg.iv+'%':''}</span>`
+          : `<span style="color:var(--sub);font-size:.78rem">—</span>`}
+      </td>
+      <td><button class="leg-remove" data-i="${i}" title="Remove leg">×</button></td>
+    `;
+    legsBody.appendChild(row);
+  });
+  // attach events
+  legsBody.querySelectorAll('.leg-enable').forEach(el => {
+    el.addEventListener('change', e => { legs[+e.target.dataset.i].enabled = e.target.checked; renderLegsTable(); });
+  });
+  legsBody.querySelectorAll('[data-t]').forEach(el => {
+    el.addEventListener('click', e => { legs[+e.target.dataset.i].type = e.target.dataset.t; renderLegsTable(); });
+  });
+  legsBody.querySelectorAll('[data-d]').forEach(el => {
+    el.addEventListener('click', e => { legs[+e.target.dataset.i].direction = e.target.dataset.d; renderLegsTable(); });
+  });
+  legsBody.querySelectorAll('[data-f]').forEach(el => {
+    el.addEventListener('change', e => {
+      const i = +e.target.dataset.i, f = e.target.dataset.f;
+      legs[i][f] = e.target.value;
+      // Auto-fill premium when expiry + strike change
+      if (f === 'expiry' || f === 'strike') autoFillPremium(i);
+    });
+    el.addEventListener('input', e => {
+      const i = +e.target.dataset.i, f = e.target.dataset.f;
+      legs[i][f] = e.target.value;
+    });
+  });
+  legsBody.querySelectorAll('.leg-remove').forEach(el => {
+    el.addEventListener('click', e => {
+      const i = +e.target.dataset.i;
+      legs[i] = createLeg(); legs[i].enabled = false; renderLegsTable();
+    });
+  });
+  updateStrategyLabel();
+}
+
+function autoFillPremium(i) {
+  const leg = legs[i];
+  if (!state.data?.chain || leg.type === 'stock') return;
+  const chain = state.data.chain[leg.expiry];
+  if (!chain) return;
+  const list = leg.type === 'call' ? chain.calls : chain.puts;
+  const k = parseFloat(leg.strike);
+  if (!k) return;
+  const row = list.find(r => Math.abs(r.strike - k) < 0.01);
+  if (row) {
+    legs[i].premium = row.mid.toFixed(2);
+    legs[i].iv = row.iv.toFixed(1);
+    renderLegsTable();
+  }
+}
+
+function updateLegExpiries() {
+  renderLegsTable();
+}
+
+// ── Strategy name detection ───────────────────────────────────────────
+function detectStrategy() {
+  const active = legs.filter(l => l.enabled);
+  if (!active.length) return '';
+  const stocks = active.filter(l=>l.type==='stock');
+  const opts   = active.filter(l=>l.type!=='stock');
+  const calls  = opts.filter(l=>l.type==='call');
+  const puts   = opts.filter(l=>l.type==='put');
+  const lCalls = calls.filter(l=>l.direction==='long');
+  const sCalls = calls.filter(l=>l.direction==='short');
+  const lPuts  = puts.filter(l=>l.direction==='long');
+  const sPuts  = puts.filter(l=>l.direction==='short');
+  if (active.length===1) {
+    if (stocks.length) return stocks[0].direction==='long' ? 'Long Stock' : 'Short Stock';
+    if (lCalls.length) return 'Long Call';
+    if (sCalls.length) return 'Short Call (Naked)';
+    if (lPuts.length)  return 'Long Put';
+    if (sPuts.length)  return 'Short Put (Cash-Secured)';
+  }
+  if (stocks.length===1 && calls.length===1) {
+    if (stocks[0].direction==='long' && sCalls.length) return 'Covered Call';
+    if (stocks[0].direction==='long' && lCalls.length) return 'Long Stock + Long Call';
+  }
+  if (stocks.length===1 && puts.length===1) {
+    if (stocks[0].direction==='long' && lPuts.length) return 'Protective Put';
+    if (stocks[0].direction==='short' && sPuts.length) return 'Covered Put';
+  }
+  if (lCalls.length===1 && lPuts.length===1 && !stocks.length) {
+    const k1 = parseFloat(lCalls[0].strike), k2 = parseFloat(lPuts[0].strike);
+    return Math.abs(k1-k2)<0.01 ? 'Long Straddle' : 'Long Strangle';
+  }
+  if (sCalls.length===1 && sPuts.length===1 && !stocks.length) {
+    const k1 = parseFloat(sCalls[0].strike), k2 = parseFloat(sPuts[0].strike);
+    return Math.abs(k1-k2)<0.01 ? 'Short Straddle' : 'Short Strangle';
+  }
+  if (calls.length===2 && !puts.length && !stocks.length) {
+    const ks = calls.map(l=>parseFloat(l.strike)).sort((a,b)=>a-b);
+    if (lCalls.length===1 && sCalls.length===1) {
+      const lk = parseFloat(lCalls[0].strike), sk = parseFloat(sCalls[0].strike);
+      return lk < sk ? 'Bull Call Spread' : 'Bear Call Spread';
+    }
+  }
+  if (puts.length===2 && !calls.length && !stocks.length) {
+    if (lPuts.length===1 && sPuts.length===1) {
+      const lk = parseFloat(lPuts[0].strike), sk = parseFloat(sPuts[0].strike);
+      return lk > sk ? 'Bear Put Spread' : 'Bull Put Spread';
+    }
+  }
+  if (lCalls.length===1 && sCalls.length===1 && lPuts.length===1 && sPuts.length===1 && !stocks.length) {
+    return 'Iron Condor';
+  }
+  if (lCalls.length===1 && sCalls.length===2 && !stocks.length) return 'Call Ratio Spread';
+  if (lPuts.length===1 && sPuts.length===2 && !stocks.length) return 'Put Ratio Spread';
+  if (opts.length===3) return 'Butterfly';
+  return `${active.length}-Leg Custom Strategy`;
+}
+
+function updateStrategyLabel() {
+  const name = detectStrategy();
+  stratLabel.textContent = name ? `→ ${name}` : '';
+}
+
+// ── Presets ────────────────────────────────────────────────────────────
+const PRESET_OFFSETS = {
+  'long-call':    () => [
+    {enabled:true,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+  ],
+  'long-put': () => [
+    {enabled:true,type:'put',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+  ],
+  'covered-call': (S) => [
+    {enabled:true,type:'stock',direction:'long',strike:'',qty:100,premium:'',iv:'',expiry:''},
+    {enabled:true,type:'call',direction:'short',strike:S?Math.ceil(S/5)*5+5:'',qty:1,premium:'',iv:'',expiry:''},
+    {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+  ],
+  'protective-put': (S) => [
+    {enabled:true,type:'stock',direction:'long',strike:'',qty:100,premium:'',iv:'',expiry:''},
+    {enabled:true,type:'put',direction:'long',strike:S?Math.floor(S/5)*5-5:'',qty:1,premium:'',iv:'',expiry:''},
+    {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+  ],
+  'bull-call': (S) => {
+    const k1 = S ? Math.round(S/5)*5 : 0;
+    const k2 = k1 + 5;
+    return [
+      {enabled:true,type:'call',direction:'long',strike:k1,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:true,type:'call',direction:'short',strike:k2,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+      {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    ];
+  },
+  'bear-put': (S) => {
+    const k2 = S ? Math.round(S/5)*5 : 0;
+    const k1 = k2 - 5;
+    return [
+      {enabled:true,type:'put',direction:'long',strike:k2,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:true,type:'put',direction:'short',strike:k1,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+      {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    ];
+  },
+  'straddle': (S) => {
+    const k = S ? Math.round(S/5)*5 : 0;
+    return [
+      {enabled:true,type:'call',direction:'long',strike:k,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:true,type:'put',direction:'long',strike:k,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+      {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    ];
+  },
+  'strangle': (S) => {
+    const atm = S ? Math.round(S/5)*5 : 0;
+    return [
+      {enabled:true,type:'call',direction:'long',strike:atm+5,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:true,type:'put',direction:'long',strike:atm-5,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+      {enabled:false,type:'call',direction:'long',strike:'',qty:1,premium:'',iv:'',expiry:''},
+    ];
+  },
+  'iron-condor': (S) => {
+    const atm = S ? Math.round(S/5)*5 : 0;
+    return [
+      {enabled:true,type:'put',direction:'long',strike:atm-10,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:true,type:'put',direction:'short',strike:atm-5,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:true,type:'call',direction:'short',strike:atm+5,qty:1,premium:'',iv:'',expiry:''},
+      {enabled:true,type:'call',direction:'long',strike:atm+10,qty:1,premium:'',iv:'',expiry:''},
+    ];
+  },
+};
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const S = parseFloat(spotOverride.value) || state.data?.spot || 0;
+    const fn = PRESET_OFFSETS[btn.dataset.preset];
+    if (fn) { legs = fn(S); renderLegsTable(); }
+  });
+});
+
+// ── Payoff calculation ────────────────────────────────────────────────
+function legPayoff(leg, S_T, spot) {
+  const dir = leg.direction === 'long' ? 1 : -1;
+  const qty = Math.abs(parseFloat(leg.qty) || 1);
+  if (leg.type === 'stock') {
+    const entryPrice = spot;
+    return dir * (S_T - entryPrice) * qty;
+  }
+  const K       = parseFloat(leg.strike);
+  const premium = parseFloat(leg.premium) || 0;
+  const mult    = 100; // 1 contract = 100 shares
+  if (!K) return 0;
+  let intrinsic = 0;
+  if (leg.type === 'call') intrinsic = Math.max(S_T - K, 0);
+  if (leg.type === 'put')  intrinsic = Math.max(K - S_T, 0);
+  return dir * (intrinsic - premium) * mult * qty;
+}
+
+function calcPayoff() {
+  const spot = parseFloat(spotOverride.value) || state.data?.spot;
+  if (!spot) { alert('Enter a spot price (or load a ticker first)'); return; }
+  const activeLeg = legs.filter(l => l.enabled);
+  if (!activeLeg.length) { alert('Enable at least one leg'); return; }
+
+  // Validate: options need strike + premium
+  for (const leg of activeLeg) {
+    if (leg.type !== 'stock') {
+      if (!parseFloat(leg.strike)) { alert('Please enter a strike for all active option legs'); return; }
+      if (!parseFloat(leg.premium)) { alert('Please enter a premium for all active option legs (or load data to auto-fill)'); return; }
+    }
+  }
+
+  // Generate price range: spot ±45%
+  const lo = spot * 0.55, hi = spot * 1.45;
+  const N = 300;
+  const prices = Array.from({length:N}, (_,i) => lo + (hi-lo)*i/(N-1));
+  const pnls   = prices.map(p => activeLeg.reduce((sum,leg) => sum + legPayoff(leg,p,spot), 0));
+
+  // Net cost / credit
+  let netCost = 0;
+  for (const leg of activeLeg) {
+    if (leg.type === 'stock') continue;
+    const prem = parseFloat(leg.premium)||0, qty = parseFloat(leg.qty)||1, mult = 100;
+    netCost += (leg.direction==='long' ? 1 : -1) * prem * mult * qty;
+  }
+
+  // Max profit / loss (approximate)
+  const maxProfit = Math.max(...pnls);
+  const maxLoss   = Math.min(...pnls);
+
+  // Breakevens (zero crossings)
+  const breakevens = [];
+  for (let i=0;i<pnls.length-1;i++) {
+    if ((pnls[i]<0&&pnls[i+1]>=0)||(pnls[i]>=0&&pnls[i+1]<0)) {
+      const frac = Math.abs(pnls[i]) / (Math.abs(pnls[i])+Math.abs(pnls[i+1]));
+      breakevens.push(+(prices[i] + frac*(prices[i+1]-prices[i])).toFixed(2));
+    }
+  }
+
+  renderPayoffChart(prices, pnls, spot, activeLeg, netCost, maxProfit, maxLoss, breakevens);
+  renderSummary(netCost, maxProfit, maxLoss, breakevens, spot);
+  renderPnLTable(spot, netCost);
+  payoffSection.classList.remove('hidden');
+  payoffSection.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderPayoffChart(prices, pnls, spot, activeLeg, netCost, maxProfit, maxLoss, breakevens) {
+  const stratName = detectStrategy();
+  const nameBadge = document.getElementById('strategy-name-badge');
+  if (stratName) { nameBadge.textContent = stratName; nameBadge.classList.remove('hidden'); }
+  else nameBadge.classList.add('hidden');
+  document.getElementById('payoff-spot-label').textContent = `Spot: $${spot.toFixed(2)}`;
+  document.getElementById('payoff-title').textContent = 'P&L at Expiration';
+
+  // Split trace into profit/loss segments for colour coding
+  const profitX=[], profitY=[], lossX=[], lossY=[];
+  for (let i=0;i<prices.length;i++) {
+    if (pnls[i]>=0){profitX.push(prices[i]);profitY.push(pnls[i]);lossX.push(prices[i]);lossY.push(null);}
+    else{lossX.push(prices[i]);lossY.push(pnls[i]);profitX.push(prices[i]);profitY.push(null);}
+  }
+
+  const shapes=[{type:'line',x0:0,x1:1,y0:0,y1:0,xref:'paper',yref:'y',
+                  line:{color:'rgba(255,255,255,.2)',width:1}}];
+  const annots=[];
+  // Spot line
+  shapes.push({type:'line',x0:spot,x1:spot,y0:0,y1:1,xref:'x',yref:'paper',
+                line:{color:'#f59e0b',width:1.5,dash:'dot'}});
+  annots.push({x:spot,y:1,xref:'x',yref:'paper',text:'Spot',showarrow:false,
+                font:{color:'#f59e0b',size:10},yanchor:'bottom'});
+  // Breakevens
+  breakevens.forEach((be,i)=>{
+    shapes.push({type:'line',x0:be,x1:be,y0:0,y1:1,xref:'x',yref:'paper',
+                  line:{color:'rgba(34,211,238,.7)',width:1,dash:'dash'}});
+    annots.push({x:be,y:0.85-i*.1,xref:'x',yref:'paper',text:`BE $${be.toFixed(0)}`,
+                  showarrow:false,font:{color:'#22d3ee',size:9},yanchor:'bottom'});
+  });
+
+  const traces=[
+    {x:profitX,y:profitY,mode:'lines',name:'Profit',fill:'tozeroy',
+     fillcolor:'rgba(0,200,5,.1)',line:{color:'#00c805',width:2.5},
+     hovertemplate:'<b>Underlying:</b> $%{x:.2f}<br><b>P&L:</b> $%{y:,.0f}<extra></extra>'},
+    {x:lossX,y:lossY,mode:'lines',name:'Loss',fill:'tozeroy',
+     fillcolor:'rgba(255,75,75,.1)',line:{color:'#ff4b4b',width:2.5},
+     hovertemplate:'<b>Underlying:</b> $%{x:.2f}<br><b>P&L:</b> $%{y:,.0f}<extra></extra>'},
+  ];
+
+  // Individual leg traces (dashed)
+  const LEG_COLOURS = ['#a855f7','#3b82f6','#f59e0b','#22d3ee'];
+  activeLeg.forEach((leg,i)=>{
+    const legPnls = prices.map(p=>legPayoff(leg,p,parseFloat(spotOverride.value)||spot));
+    const legLabel = `L${i+1} ${leg.direction==='long'?'+':'-'}${leg.type==='stock'?'Stock':leg.type.toUpperCase()} ${leg.type!=='stock'?'$'+leg.strike:''}`;
+    traces.push({x:prices,y:legPnls,mode:'lines',name:legLabel,
+      line:{color:LEG_COLOURS[i],width:1.2,dash:'dot'},opacity:.7,
+      hovertemplate:`<b>${legLabel}:</b> $%{y:,.0f}<extra></extra>`});
+  });
+
+  const allPnls=[...pnls,...activeLeg.map(leg=>prices.map(p=>legPayoff(leg,p,spot))).flat()];
+  const yMin=Math.min(0,...allPnls)*1.15, yMax=Math.max(0,...allPnls)*1.15;
+
+  const layout={...layout2dBase,
+    margin:{l:68,r:20,t:14,b:48},
+    xaxis:{...axis2dBase,title:'Underlying Price at Expiry ($)',tickprefix:'$'},
+    yaxis:{...axis2dBase,title:'Profit / Loss ($)',tickprefix:'$',range:[yMin,yMax],
+           zeroline:true,zerolinecolor:'rgba(255,255,255,.15)',zerolinewidth:1},
+    showlegend:true,
+    legend:{...layout2dBase.legend,x:0.01,y:0.99,bgcolor:'rgba(16,16,26,.8)'},
+    shapes,annotations:annots};
+  Plotly.react('payoff-plot',traces,layout,{responsive:true,displaylogo:false});
+}
+
+function renderSummary(netCost, maxProfit, maxLoss, breakevens, spot) {
+  const el = document.getElementById('summary-stats');
+  const isDebit = netCost > 0;
+  const costLabel = isDebit ? 'Net Debit (cost)' : 'Net Credit (received)';
+  const costCls   = isDebit ? 'debit' : 'credit';
+  const mpStr = maxProfit > 1e8 ? 'Unlimited' : `$${maxProfit.toLocaleString('en-US',{maximumFractionDigits:0})}`;
+  const mlStr = maxLoss < -1e8  ? 'Unlimited' : `$${Math.abs(maxLoss).toLocaleString('en-US',{maximumFractionDigits:0})}`;
+  const beStr = breakevens.length ? breakevens.map(b=>`$${b.toFixed(2)}`).join(' / ') : 'N/A';
+  el.innerHTML = `
+    <div class="summary-row"><span class="summary-label">${costLabel}</span><span class="summary-val ${costCls}">$${Math.abs(netCost).toFixed(2)}</span></div>
+    <div class="summary-row"><span class="summary-label">Max Profit</span><span class="summary-val profit">${mpStr}</span></div>
+    <div class="summary-row"><span class="summary-label">Max Loss</span><span class="summary-val loss">${mlStr}</span></div>
+    <div class="summary-row"><span class="summary-label">Breakeven(s)</span><span class="summary-val">${beStr}</span></div>
+    <div class="summary-row"><span class="summary-label">Risk/Reward</span><span class="summary-val">${maxLoss!==0?Math.abs(maxProfit/maxLoss).toFixed(2):'∞'}</span></div>
+    <div class="summary-row"><span class="summary-label">Spot</span><span class="summary-val">$${spot.toFixed(2)}</span></div>
+  `;
+}
+
+function renderPnLTable(spot, netCost) {
+  const tbody = document.getElementById('pnl-tbody');
+  const activeLeg = legs.filter(l=>l.enabled);
+  const pcts = [-0.30,-0.20,-0.15,-0.10,-0.05,-0.02,0,0.02,0.05,0.10,0.15,0.20,0.30];
+  tbody.innerHTML = '';
+  pcts.forEach(pct => {
+    const S_T    = spot * (1 + pct);
+    const pnl    = activeLeg.reduce((sum,leg)=>sum+legPayoff(leg,S_T,spot),0);
+    const retPct = netCost !== 0 ? (pnl / Math.abs(netCost)) * 100 : 0;
+    const isCurrent = pct === 0;
+    const cls = pnl > 0.01 ? 'pos' : pnl < -0.01 ? 'neg' : 'neu';
+    const row = document.createElement('tr');
+    if (isCurrent) row.className = 'current-row';
+    row.innerHTML = `
+      <td>$${S_T.toFixed(2)} <span style="font-size:.68rem;color:var(--sub)">(${pct>=0?'+':''}${(pct*100).toFixed(0)}%)</span></td>
+      <td class="${pct>0?'pos':pct<0?'neg':'neu'}">${pct>=0?'+':''}${(pct*100).toFixed(0)}%</td>
+      <td class="${cls}">${pnl>=0?'+':''}$${Math.abs(pnl).toLocaleString('en-US',{maximumFractionDigits:0})}${pnl<0?'':''}</td>
+      <td class="${cls}">${netCost!==0?(retPct>=0?'+':'')+retPct.toFixed(1)+'%':'—'}</td>
+    `;
+    // fix the sign display
+    row.querySelectorAll('td')[2].textContent = (pnl>=0?'+':'-') + '$' + Math.abs(pnl).toLocaleString('en-US',{maximumFractionDigits:0});
+    tbody.appendChild(row);
+  });
+}
+
+calcBtn.addEventListener('click', calcPayoff);
+clearBtn.addEventListener('click', () => { initLegs(); payoffSection.classList.add('hidden'); });
+
+// ── Window resize ────────────────────────────────────────────────────
+let rTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(rTimer);
+  rTimer = setTimeout(() => {
+    if (state.data) {
+      ['surface-plot','smile-plot','term-plot','gex-plot','em-plot','pdf-plot','payoff-plot']
+        .forEach(id => Plotly.Plots.resize(id));
+    }
+  }, 200);
+});
+
+// ── Bootstrap ────────────────────────────────────────────────────────
+initLegs();
+tickerInput.focus();
+</script>
+</body>
+</html>
